@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fan Laws Calculator</title>
+<style>
+  :root{
+    --purple:#6d4aff;
+    --purple-dark:#5836d9;
+    --purple-light:#efeaff;
+    --bg:#f7f6fb;
+    --card:#ffffff;
+    --text:#1c1b22;
+    --muted:#6f6c7a;
+    --border:#e4e1ef;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;
+  }
+  header{
+    background:var(--purple);color:#fff;padding:2rem 1rem 1.6rem;text-align:center;
+  }
+  header h1{font-size:1.6rem;font-weight:700;letter-spacing:.2px}
+  header p{opacity:.92;font-size:.95rem;margin-top:.35rem}
+  .wrap{max-width:880px;margin:0 auto;padding:1.6rem 1rem 3rem}
+
+  .panel{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:1.4rem;box-shadow:0 2px 10px rgba(28,27,34,.05);margin-bottom:1.4rem;
+  }
+  h2{font-size:1.15rem;color:var(--purple-dark);margin-bottom:.2rem}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+  .formula{
+    background:var(--purple-light);border-radius:8px;padding:.65rem .9rem;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;
+    color:var(--purple-dark);margin:0 0 1rem;
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.9rem}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.25rem}
+  input[type=number],select{
+    width:100%;padding:.55rem .6rem;border:1px solid var(--border);border-radius:8px;
+    font-size:1rem;background:#fff;color:var(--text);
+  }
+  input[type=number]:focus,select:focus{outline:2px solid var(--purple);border-color:var(--purple)}
+  .field .unit{font-size:.78rem;color:var(--muted)}
+  .results{margin-top:1.1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.7rem}
+  .kpi{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.8rem .9rem}
+  .kpi .t{font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .kpi .v{font-size:1.45rem;font-weight:700;color:var(--text);margin-top:.15rem}
+  .kpi .pct{font-size:.82rem;font-weight:600;color:var(--muted);margin-top:.2rem}
+  .kpi.hl{background:var(--purple);border-color:var(--purple)}
+  .kpi.hl .t{color:#e6defc}
+  .kpi.hl .v,.kpi.hl .pct{color:#fff}
+  .note{font-size:.83rem;color:var(--muted);margin-top:.8rem}
+
+  hr.sep{border:none;border-top:1px dashed var(--border);margin:1.4rem 0}
+
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.6rem}
+  th{font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:.4rem .5rem;border-bottom:2px solid var(--border)}
+  td{padding:.35rem .5rem;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1rem;border-top:1px solid var(--border);margin-top:1rem}
+  footer a{color:var(--purple);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Fan Laws Calculator</h1>
+  <p>Predict the new airflow, pressure and power when speed or impeller diameter changes</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ KNOWN OPERATING POINT ============ -->
+  <section class="panel">
+    <h2>Known operating point</h2>
+    <p class="sub">Enter the fan's current duty point. Air density is fixed at 1.2 kg/m³ (standard air).</p>
+    <div class="formula">Q ∝ N·D³ &nbsp;&nbsp;·&nbsp;&nbsp; P ∝ N²·D² &nbsp;&nbsp;·&nbsp;&nbsp; W ∝ N³·D⁵ &nbsp;&nbsp;(ρ = 1.2 kg/m³)</div>
+
+    <div class="grid">
+      <div class="field">
+        <label>Airflow Q₁</label><input type="number" id="q1" value="10000" step="any" min="0">
+        <select id="q-unit" aria-label="Airflow unit">
+          <option value="mh" selected>m³/h</option>
+          <option value="cfm">cfm</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Pressure P₁</label><input type="number" id="p1" value="100" step="any" min="0">
+        <select id="p-unit" aria-label="Pressure unit">
+          <option value="pa" selected>Pa</option>
+          <option value="inwg">in. w.g.</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Power W₁</label><input type="number" id="w1" value="1000" step="any" min="0">
+        <select id="w-unit" aria-label="Power unit">
+          <option value="w" selected>W</option>
+          <option value="kw">kW</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Impeller diameter D₁</label><input type="number" id="d1" value="500" step="any" min="0.1">
+        <select id="d-unit" aria-label="Diameter unit">
+          <option value="mm" selected>mm</option>
+          <option value="inch">inch</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Speed N₁ — rpm</label><input type="number" id="n1" value="1000" step="any" min="0.1">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NEW CONDITION ============ -->
+  <section class="panel">
+    <h2>New condition</h2>
+    <p class="sub">Enter the new speed and/or impeller diameter. Leave a value unchanged to vary only one parameter.</p>
+
+    <div class="grid">
+      <div class="field">
+        <label>New speed N₂ — rpm</label><input type="number" id="n2" value="800" step="any" min="0.1">
+      </div>
+      <div class="field">
+        <label>New diameter D₂</label><input type="number" id="d2" value="500" step="any" min="0.1">
+      </div>
+    </div>
+
+    <div class="results" id="out"></div>
+
+    <p class="note">Power follows the cube of speed: 80 % speed → 51 % power, 50 % speed → 12.5 % power.</p>
+  </section>
+
+  <!-- ============ CHEAT SHEET ============ -->
+  <section class="panel">
+    <h2>Speed-change cheat sheet</h2>
+    <p class="sub">Pure speed changes (same diameter, same density). Airflow scales linearly, pressure with the square, power with the cube.</p>
+    <table>
+      <thead><tr>
+        <th>Speed ratio</th><th>Airflow</th><th>Pressure</th><th>Power</th>
+      </tr></thead>
+      <tbody id="cheat"></tbody>
+    </table>
+  </section>
+
+</div>
+
+<footer>
+  Engineering estimate for preliminary sizing — verify against the fan curve, the actual system curve and on-site measurements.<br>
+  Assumes the fan operates on a pure square-law system (P ∝ Q²); fixed setpoints or back-pressure break that assumption.<br>
+  Companion tool to the <a href="https://bergsgaard.github.io/fan_noise_calculator/">Fan Noise Calculator</a>.
+</footer>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d) : "—";
+
+/* unit conversions (to/from SI: m³/h, Pa, W, mm) */
+const CFM_TO_M3H = 1.69901082;   // 1 cfm  = 1.699 m³/h
+const INWG_TO_PA = 249.0889;     // 1 in. w.g. = 249.089 Pa
+const INCH_TO_MM = 25.4;
+
+function convToSI(v, unit, kind){
+  if (!Number.isFinite(v)) return NaN;
+  switch (kind){
+    case "flow":   return unit === "cfm" ? v * CFM_TO_M3H : v;
+    case "press":  return unit === "inwg" ? v * INWG_TO_PA : v;
+    case "power":  return unit === "kw" ? v * 1000 : v;
+    case "dia":    return unit === "inch" ? v * INCH_TO_MM : v;
+  }
+  return v;
+}
+function convFromSI(v, unit, kind){
+  switch (kind){
+    case "flow":   return unit === "cfm" ? v / CFM_TO_M3H : v;
+    case "press":  return unit === "inwg" ? v / INWG_TO_PA : v;
+    case "power":  return unit === "kw" ? v / 1000 : v;
+    case "dia":    return unit === "inch" ? v / INCH_TO_MM : v;
+  }
+  return v;
+}
+function unitLabel(kind){
+  switch (kind){
+    case "flow":  return $( "q-unit").value === "cfm" ? "cfm"   : "m³/h";
+    case "press": return $( "p-unit").value === "inwg" ? "in. w.g." : "Pa";
+    case "power": return $( "w-unit").value === "kw" ? "kW"    : "W";
+    case "dia":   return $( "d-unit").value === "inch" ? "inch"  : "mm";
+  }
+  return "";
+}
+/* sensible decimals depending on magnitude */
+function smart(v){
+  const a = Math.abs(v);
+  if (a >= 1000) return fmt(v, 0);
+  if (a >= 100)  return fmt(v, 1);
+  return fmt(v, 2);
+}
+
+function kpis(el, items){
+  el.innerHTML = items.map(i =>
+    `<div class="kpi${i.hl ? " hl" : ""}">
+       <div class="t">${i.t}</div>
+       <div class="v">${i.v}</div>
+       ${i.pct ? `<div class="pct">${i.pct}</div>` : ""}
+     </div>`
+  ).join("");
+}
+
+/* ---------- main calculation ---------- */
+function calc(){
+  const qu = $("q-unit").value, pu = $("p-unit").value,
+        wu = $("w-unit").value, du = $("d-unit").value;
+
+  const q1 = convToSI(parseFloat($("q1").value), qu, "flow");
+  const p1 = convToSI(parseFloat($("p1").value), pu, "press");
+  const w1 = convToSI(parseFloat($("w1").value), wu, "power");
+  const d1 = convToSI(parseFloat($("d1").value), du, "dia");
+  const n1 = parseFloat($("n1").value);
+  const n2 = parseFloat($("n2").value);
+  const d2 = convToSI(parseFloat($("d2").value), du, "dia");
+
+  if (![q1,p1,w1,d1,n1,n2,d2].every(Number.isFinite) ||
+      n1 <= 0 || n2 <= 0 || d1 <= 0 || d2 <= 0){
+    kpis($("out"), [{t:"Result", v:"—"}]); return;
+  }
+
+  const rN = n2 / n1;
+  const rD = d2 / d1;
+
+  const q2 = q1 * rN * rD ** 3;
+  const p2 = p1 * rN ** 2 * rD ** 2;
+  const w2 = w1 * rN ** 3 * rD ** 5;
+
+  const pct = (now, was) => was > 0 ? ((now / was - 1) * 100).toFixed(1) + " %" : "—";
+
+  kpis($("out"), [
+    {t:"New airflow Q₂",  v:smart(convFromSI(q2, qu, "flow")) + " " + unitLabel("flow"),
+     pct:pct(q2, q1)},
+    {t:"New pressure P₂", v:smart(convFromSI(p2, pu, "press")) + " " + unitLabel("press"),
+     pct:pct(p2, p1)},
+    {t:"New power W₂",    v:smart(convFromSI(w2, wu, "power")) + " " + unitLabel("power"),
+     pct:pct(w2, w1), hl:true},
+    {t:"Speed ratio",     v:fmt(rN, 3), pct:"new speed = " + fmt(rN * 100, 1) + " % of N₁"},
+    {t:"Diameter ratio",  v:fmt(rD, 3), pct:"new diameter = " + fmt(rD * 100, 1) + " % of D₁"},
+  ]);
+}
+
+/* ---------- cheat sheet ---------- */
+function buildCheat(){
+  const rows = [0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2];
+  $("cheat").innerHTML = rows.map(r => `
+    <tr>
+      <td>${(r * 100).toFixed(0)} %</td>
+      <td>${(r * 100).toFixed(0)} %</td>
+      <td>${(r * r * 100).toFixed(1)} %</td>
+      <td>${(r ** 3 * 100).toFixed(1)} %</td>
+    </tr>`).join("");
+}
+
+/* ---------- wiring ---------- */
+["q1","p1","w1","d1","n1","n2","d2"].forEach(id => $(id).addEventListener("input", calc));
+["q-unit","p-unit","w-unit","d-unit"].forEach(id => $(id).addEventListener("change", calc));
+
+buildCheat();
+calc();
+</script>
+</body>
+</html>
